@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>will you be my Valentine? 💌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Courier New', 'Special Elite', cursive, monospace;
+            background: linear-gradient(145deg, #ffb6c1 0%, #ff9eb5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 0 8px;
+        }
+
+        /* floating hearts background (balloons) */
+        .heart-balloon {
+            position: fixed;
+            font-size: 2.2rem;
+            user-select: none;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.8;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
+            animation: floatAround 18s infinite ease-in-out;
+        }
+
+        @keyframes floatAround {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(40px, -70px) rotate(8deg); }
+            50% { transform: translate(-30px, -120px) rotate(-5deg); }
+            75% { transform: translate(-70px, -40px) rotate(3deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        /* main container (question + buttons) */
+        .main-container {
+            text-align: center;
+            background: rgba(255, 240, 245, 0.8);
+            backdrop-filter: blur(4px);
+            padding: 2rem 1.5rem;
+            border-radius: 60px 15px 60px 15px;
+            box-shadow: 0 20px 30px rgba(180, 40, 80, 0.3);
+            border: 4px solid white;
+            max-width: 650px;
+            width: 100%;
+            position: relative;
+            z-index: 20;
+            transition: all 0.4s;
+            margin: 10px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 3rem);
+            font-weight: bold;
+            color: #8b1e3f;
+            text-shadow: 2px 2px 0 #ffc0cb;
+            margin-bottom: 1.5rem;
+            letter-spacing: 1px;
+            word-break: break-word;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 130px;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: clamp(1.8rem, 6vw, 2.2rem);
+            font-weight: bold;
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 50px 8px 50px 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #9e4244, 0 8px 20px rgba(0,0,0,0.2);
+            transition: all 0.15s ease;
+            letter-spacing: 2px;
+            border: 2px solid white;
+            min-width: 140px;
+            max-width: 200px;
+            flex: 0 1 auto;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+        }
+
+        .yes-btn {
+            background: #ff4d6d;
+            color: white;
+            transform: rotate(-1deg);
+        }
+
+        .yes-btn:active {
+            background: #ff3355;
+            transform: scale(0.98) rotate(-1deg);
+            box-shadow: 0 4px 0 #7a2a2c, 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .no-btn {
+            background: #2b2b2b;
+            color: #f0f0f0;
+            transform: rotate(2deg);
+            transition: transform 0.2s cubic-bezier(0.2, 1, 0.8, 1);
+            will-change: transform;
+            touch-action: pan-y pinch-zoom; /* allow some gestures but prevent scroll while moving? */
+        }
+
+        /* NOTEBOOK CONTAINER (hidden initially) */
+        .notebook-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+            padding: 12px;
+        }
+
+        .notebook-paper {
+            position: relative;
+            max-width: 800px;
+            width: 100%;
+            background: rgba(253, 246, 227, 0.95);
+            background-image: 
+                linear-gradient(#d3c4b3 1px, transparent 1px),
+                linear-gradient(90deg, #ecd9c6 1px, transparent 1px);
+            background-size: 40px 40px, 40px 40px;
+            background-position: -2px -2px;
+            border: 8px double #a0522d;
+            box-shadow: 0 0 0 3px #deb887, 0 20px 40px rgba(0,0,0,0.8);
+            padding: 2rem 1.5rem;
+            border-radius: 0 30px 0 30px;
+            transform: rotate(0.3deg);
+            font-size: 1.3rem;
+            line-height: 2rem;
+            color: #3e2a1f;
+            text-shadow: 1px 1px 0 rgba(255,215,140,0.2);
+            z-index: 102;
+            overflow-y: auto;
+            max-height: 85vh;
+        }
+
+        /* close button for notebook (mobile friendly) */
+        .close-notebook {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #e6c9a8;
+            border: 3px solid #8b5a2b;
+            color: #4d2e1b;
+            font-size: 2.2rem;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 110;
+            box-shadow: 0 6px 0 #6b4a2a, 0 8px 15px black;
+            transition: 0.1s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .close-notebook:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #6b4a2a, 0 5px 12px black;
+        }
+
+        .message p {
+            margin: 1.2rem 0;
+            font-family: 'Caveat', 'Comic Sans MS', cursive, sans-serif;
+            font-weight: 500;
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            line-height: 1.8rem;
+            border-left: 6px solid #c49a6c;
+            padding-left: 1rem;
+            background: rgba(245, 222, 179, 0.4);
+            border-radius: 0 25px 25px 0;
+            word-break: break-word;
+        }
+
+        /* bike background (shadowy black) inside notebook */
+        .bike-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center 40%;
+            background-repeat: no-repeat;
+            filter: grayscale(100%) brightness(0.15) contrast(1.2) sepia(0.2);
+            z-index: 101;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        .notebook-paper::before {
+            content: "✧ ˚₊‧⁺˖♡ ⋆｡°✩ ✧ ˚₊‧⁺˖♡";
+            position: absolute;
+            top: 8px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #b95c7a;
+            font-size: 1rem;
+            opacity: 0.7;
+            z-index: 104;
+            letter-spacing: 3px;
+        }
+
+        .heart-emoji {
+            font-size: 2.2rem;
+        }
+
+        /* floating hearts positions */
+        .heart-balloon:nth-child(1) { top: 5%; left: 3%; animation-duration: 14s; }
+        .heart-balloon:nth-child(2) { top: 70%; left: 90%; font-size: 2.8rem; animation-duration: 21s; }
+        .heart-balloon:nth-child(3) { top: 35%; left: 10%; font-size: 2.6rem; animation-duration: 17s; }
+        .heart-balloon:nth-child(4) { top: 80%; left: 5%; font-size: 2rem; animation-duration: 19s; }
+        .heart-balloon:nth-child(5) { top: 10%; left: 85%; font-size: 3rem; animation-duration: 23s; }
+        .heart-balloon:nth-child(6) { top: 55%; left: 45%; font-size: 2.4rem; animation-duration: 16s; }
+        .heart-balloon:nth-child(7) { top: 25%; left: 75%; font-size: 2.2rem; animation-duration: 25s; }
+        .heart-balloon:nth-child(8) { top: 88%; left: 55%; font-size: 2.8rem; animation-duration: 18s; }
+
+        /* small extra adjustments for mobile */
+        @media (max-width: 480px) {
+            .buttons {
+                gap: 0.8rem;
+            }
+            button {
+                min-width: 120px;
+                padding: 0.6rem 0.8rem;
+                font-size: 1.8rem;
+            }
+            .main-container {
+                padding: 1.5rem 1rem;
+            }
+            .close-notebook {
+                width: 44px;
+                height: 44px;
+                font-size: 2rem;
+                top: 10px;
+                right: 10px;
+            }
+            .notebook-paper {
+                padding: 1.5rem 1rem;
+            }
+        }
+
+        /* prevent overflow of no button outside viewport on small screens */
+        .no-btn {
+            max-width: 160px;
+            word-break: keep-all;
+        }
+    </style>
+    <!-- Google Font for handwriting -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Floating heart balloons (8 pieces) -->
+    <div class="heart-balloon">❤️🎈</div>
+    <div class="heart-balloon">💖🎈</div>
+    <div class="heart-balloon">💗🎈</div>
+    <div class="heart-balloon">💓🎈</div>
+    <div class="heart-balloon">💕🎈</div>
+    <div class="heart-balloon">💞🎈</div>
+    <div class="heart-balloon">💝🎈</div>
+    <div class="heart-balloon">💘🎈</div>
+
+    <!-- MAIN CARD (visible first) -->
+    <div class="main-container" id="mainContainer">
+        <h1>💘 will you be my Valentine? 💘</h1>
+        
+        <div class="buttons">
+            <button class="yes-btn" id="yesBtn">YES 💌</button>
+            <button class="no-btn" id="noBtn">NO 🙅‍♀️</button>
+        </div>
+        <div style="margin-top: 1.5rem; font-size: 1.2rem; color: #a13050;">❤️  balloons floating just for you  ❤️</div>
+    </div>
+
+    <!-- HIDDEN VINTAGE NOTEBOOK (shows on YES) -->
+    <div class="notebook-container" id="notebookContainer">
+        <!-- bike background -->
+        <div class="bike-bg"></div>
+        <!-- close button for mobile (and desktop) -->
+        <div class="close-notebook" id="closeNotebookBtn" aria-label="Back">✕</div>
+        <!-- notebook paper with text -->
+        <div class="notebook-paper">
+            <div class="message">
+                <p>🖤 I Love you my Darling</p>
+                <p>🖤 Thankyou for loving me even when i irritate you most, always do a useless talks and even when im not understands you</p>
+                <p>🖤 so your the only one who steel my heart</p>
+                <p>🖤 thankyou baby hmesha mere sath rhne ke liye and for always choosing me 🥰❣️</p>
+                <p style="text-align: right; font-size: 2rem;">❤️ 💖 💗</p>
+            </div>
+            <div style="position: relative; z-index: 105; text-align: center; margin-top: 1.5rem; font-size: 1.5rem; color: #b7416a;">
+                ★ 8 0 s / 9 0 s  s t y l e ★
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // -----  DOM elements  -----
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const mainContainer = document.getElementById('mainContainer');
+            const notebookContainer = document.getElementById('notebookContainer');
+            const closeNotebook = document.getElementById('closeNotebookBtn');
+
+            // -----  EVASIVE "NO" BUTTON (mobile & desktop)  -----
+            // function to move the No button randomly but within safe range (viewport aware)
+            function moveNoButton() {
+                if (!noBtn) return;
+
+                // Get button's current position relative to viewport? We'll use relative translation,
+                // but limit to 80px in any direction so it stays inside typical button area.
+                const moveX = (Math.random() * 140 - 70).toFixed(0);  // between -70 and 70
+                const moveY = (Math.random() * 140 - 70).toFixed(0);
+
+                // Apply translation, keep the original rotate(2deg)
+                noBtn.style.transform = `translate(${moveX}px, ${moveY}px) rotate(2deg)`;
+            }
+
+            // Event listeners for both mouse and touch
+            noBtn.addEventListener('mouseenter', moveNoButton);
+            noBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();  // prevent any default touch behavior like zoom
+                moveNoButton();
+            }, { passive: false });
+
+            // Also move on touchmove to keep evading if finger slides? But might be overkill.
+            // But to make it extra tricky, we can add touchmove handler.
+            noBtn.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                moveNoButton();
+            }, { passive: false });
+
+            // If user somehow clicks/taps on No, show playful alert and move again
+            noBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                alert("😜 Nice try! But you know you want to click YES!");
+                moveNoButton();
+            });
+
+            // -----  YES BUTTON – SHOW NOTEBOOK  -----
+            yesBtn.addEventListener('click', function() {
+                // Hide main card, show notebook
+                mainContainer.style.display = 'none';
+                notebookContainer.style.display = 'flex';
+                document.body.style.overflow = 'hidden'; // prevent background scroll
+            });
+
+            // also for touch
+            yesBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();  // avoid double tap zoom
+                mainContainer.style.display = 'none';
+                notebookContainer.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }, { passive: false });
+
+            // -----  CLOSE NOTEBOOK (go back to question)  -----
+            function closeNotebookFunc() {
+                notebookContainer.style.display = 'none';
+                mainContainer.style.display = 'block';
+                document.body.style.overflow = 'auto';
+                // Optionally reset no button position? Not necessary.
+            }
+
+            closeNotebook.addEventListener('click', closeNotebookFunc);
+            closeNotebook.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                closeNotebookFunc();
+            }, { passive: false });
+
+            // Optional: click on background (notebook container) also closes? maybe not, to avoid misclick.
+            // but we can allow clicking outside the paper to close, but careful. We'll keep the close button only.
+
+            // Prevent accidental closing when tapping inside notebook paper (stopPropagation)
+            const paper = document.querySelector('.notebook-paper');
+            paper.addEventListener('click', (e) => e.stopPropagation());
+            paper.addEventListener('touchstart', (e) => e.stopPropagation());
+
+            // Also handle orientation change or resize: no extra needed.
+
+            // -----  Ensure moving button doesn't get clipped on small screens -----
+            // The buttons container has overflow visible, so no clipping. Good.
+
+            // -----  Additional: reset no button when returning? maybe not needed.
+        })();
+    </script>
+
+    <!-- extra styles for robust mobile interaction -->
+    <style>
+        .buttons {
+            overflow: visible;
+        }
+        .no-btn {
+            transition: transform 0.18s cubic-bezier(0.2, 1, 0.8, 1);
+            max-width: 160px;
+            word-break: keep-all;
+        }
+        /* improve readability on very small devices */
+        @media (max-width: 360px) {
+            h1 { font-size: 1.8rem; }
+            button { font-size: 1.5rem; min-width: 110px; }
+            .message p { font-size: 1.1rem; }
+        }
+        /* make sure notebook text is comfortably scrollable */
+        .notebook-paper {
+            scrollbar-width: thin;
+            scrollbar-color: #c49a6c #ecd9c6;
+        }
+        .notebook-paper::-webkit-scrollbar {
+            width: 8px;
+        }
+        .notebook-paper::-webkit-scrollbar-track {
+            background: #ecd9c6;
+        }
+        .notebook-paper::-webkit-scrollbar-thumb {
+            background: #a0522d;
+            border-radius: 4px;
+        }
+        /* reduce heart balloon size on mobile to avoid clutter */
+        @media (max-width: 600px) {
+            .heart-balloon {
+                font-size: 1.8rem;
+                opacity: 0.6;
+            }
+        }
+        /* close button hover effect (desktop) */
+        .close-notebook:hover {
+            background: #d4b38c;
+        }
+    </style>
+</body>
+</html>
